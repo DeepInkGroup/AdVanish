@@ -1,0 +1,59 @@
+# Ad Vanish
+
+![License](https://img.shields.io/badge/license-MIT-10b981)
+![Manifest](https://img.shields.io/badge/manifest-V3-10b981)
+![Platform](https://img.shields.io/badge/platform-Chrome-10b981)
+
+A Chrome extension that blocks ads on YouTube, Twitch, other video/stream sites, and the general web — with a clean stats dashboard and a per-site pause switch.
+
+## Features
+
+- **Network-level blocking** — a `declarativeNetRequest` ruleset blocks requests to major ad and tracking networks (Doubleclick, Google Ads, Taboola, Outbrain, Criteo, PubMatic, VAST/VMAP video-ad endpoints, and more) before they ever load.
+- **YouTube** — hides feed/display ads, auto-clicks "Skip Ad", and fast-forwards + mutes unskippable video ads.
+- **Twitch** — hides banner ads and mutes the stream during ad breaks.
+- **General web** — cosmetic hiding of common ad containers plus best-effort "Skip Ad" auto-clicking on any site.
+- **Stats dashboard** — live badge counter, ads blocked per page / today / total, right from the popup.
+- **Per-site whitelist** — pause blocking on specific sites with one click.
+- **Custom filters** — add your own block patterns from the settings page.
+- **Import/export** — back up or restore your settings as JSON.
+
+## Installation
+
+This extension isn't published on the Chrome Web Store — install it as an unpacked extension:
+
+1. Clone or download this repository.
+2. Open `chrome://extensions` in Chrome.
+3. Enable **Developer mode** (top right).
+4. Click **Load unpacked** and select the project folder.
+5. Pin the Ad Vanish icon to your toolbar for quick access.
+
+## Usage
+
+- Click the toolbar icon to see ads blocked on the current page, today, and in total.
+- Use the switch in the popup header to turn Ad Vanish on/off globally.
+- Use the per-site switch to pause blocking on the current site (the page reloads automatically).
+- Open **Settings & whitelist** from the popup for the whitelist manager, custom filter lists, stats overview, and import/export.
+
+## Project structure
+
+```
+manifest.json          Manifest V3 configuration
+background.js          Service worker: stats, badge, dynamic rules
+rules/ads.json          Static declarativeNetRequest block rules
+content/                Per-site content scripts (youtube.js, twitch.js, common.js)
+lib/storage.js          Shared settings/stats helpers
+popup/                  Extension popup UI
+options/                Settings page UI
+icons/                  Extension icons
+```
+
+## About DeepInk Group
+
+Ad Vanish is built and maintained by **DeepInk Group**.
+
+- GitHub: [github.com/DeepInkGroup](https://github.com/DeepInkGroup)
+- Telegram: [t.me/DeepInkGroup](https://t.me/DeepInkGroup)
+
+## License
+
+MIT — see [LICENSE](LICENSE).

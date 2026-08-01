@@ -1,0 +1,125 @@
+importScripts("lib/storage.js");
+
+const tabBlockCounts = new Map(); // tabId -> count blocked on current page
+
+const BADGE_COLOR = "#10B981";
+
+chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
+
+chrome.runtime.onInstalled.addListener(async () => {
+  const settings = await AdVanish.getSettings();
+  await AdVanish.setSettings(settings); // ensures defaults are persisted
+  rebuildDynamicRules(settings);
+});
+
+chrome.runtime.onStartup.addListener(async () => {
+  const settings = await AdVanish.getSettings();
+  rebuildDynamicRules(settings);
+});
+
+function hostnameFromUrl(url) {
+  try {
+    return new URL(url).hostname;
+  } catch (e) {
+    return "";
+  }
+}
+
+function bumpBadge(tabId, delta) {
+  if (tabId === undefined || tabId < 0) return;
+  const current = (tabBlockCounts.get(tabId) || 0) + delta;
+  tabBlockCounts.set(tabId, current);
+  chrome.action.setBadgeText({ tabId, text: current > 0 ? String(current) : "" }).catch(() => {});
+}
+
+// Network-level blocks: only fires when "declarativeNetRequestFeedback" permission is granted
+// (available for unpacked/dev-mode extensions), used here for live stats + badge.
+if (chrome.declarativeNetRequest.onRuleMatchedDebug) {
+  chrome.declarativeNetRequest.onRuleMatchedDebug.addListener(async (info) => {
+    const hostname = hostnameFromUrl(info.request.url);
+    await AdVanish.recordBlocked(hostname || "unknown", 1);
+    bumpBadge(info.request.tabId, 1);
+  });
+}
+
+// DOM-level blocks reported by content scripts (skip-button clicks, hidden ad elements, muted ad breaks)
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  (async () => {
+    if (message?.type === "AD_BLOCKED") {
+      const hostname = hostnameFromUrl(sender.tab?.url || "");
+      await AdVanish.recordBlocked(hostname || "unknown", message.amount || 1);
+      bumpBadge(sender.tab?.id, message.amount || 1);
+      sendResponse({ ok: true });
+    } else if (message?.type === "GET_TAB_COUNT") {
+      sendResponse({ count: tabBlockCounts.get(message.tabId) || 0 });
+    } else if (message?.type === "SETTINGS_CHANGED") {
+      const settings = await AdVanish.getSettings();
+      rebuildDynamicRules(settings);
+      sendResponse({ ok: true });
+    } else if (message?.type === "RESET_STATS") {
+      await chrome.storage.local.set(AdVanish.STATS_DEFAULTS);
+      sendResponse({ ok: true });
+    }
+  })();
+  return true; // keep the message channel open for the async response
+});
+
+// Reset the per-page badge counter whenever a tab navigates to a new top-level page
+chrome.webNavigation.onCommitted.addListener((details) => {
+  if (details.frameId !== 0) return;
+  tabBlockCounts.set(details.tabId, 0);
+  chrome.action.setBadgeText({ tabId: details.tabId, text: "" }).catch(() => {});
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  tabBlockCounts.delete(tabId);
+});
+
+// Keep declarativeNetRequest dynamic rules (whitelist allow-rules + custom block rules) in sync with settings.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "sync") return;
+  if (changes.whitelist || changes.customRules || changes.enabled) {
+    AdVanish.getSettings().then(rebuildDynamicRules);
+  }
+});
+
+const WHITELIST_RULE_ID_BASE = 20000;
+const CUSTOM_RULE_ID_BASE = 30000;
+
+async function rebuildDynamicRules(settings) {
+  const existing = await chrome.declarativeNetRequest.getDynamicRules();
+  const removeRuleIds = existing.map((r) => r.id);
+
+  const addRules = [];
+
+  if (settings.enabled) {
+    (settings.whitelist || []).forEach((domain, i) => {
+      addRules.push({
+        id: WHITELIST_RULE_ID_BASE + i,
+        priority: 2,
+        action: { type: "allow" },
+        condition: { requestDomains: [domain] },
+      });
+    });
+
+    (settings.customRules || []).forEach((rule, i) => {
+      addRules.push({
+        id: CUSTOM_RULE_ID_BASE + i,
+        priority: 1,
+        action: { type: "block" },
+        condition: {
+          urlFilter: rule.pattern,
+          resourceTypes: ["script", "xmlhttprequest", "image", "media", "sub_frame", "ping", "other"],
+        },
+      });
+    });
+  }
+
+  await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
+
+  // Master on/off switch: toggle the entire static ruleset.
+  await chrome.declarativeNetRequest.updateEnabledRulesets({
+    enableRulesetIds: settings.enabled ? ["ads_ruleset"] : [],
+    disableRulesetIds: settings.enabled ? [] : ["ads_ruleset"],
+  });
+}

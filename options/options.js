@@ -1,0 +1,165 @@
+(async function () {
+  const enabledToggle = document.getElementById("enabledToggle");
+  const notifToggle = document.getElementById("notifToggle");
+  const statTotal = document.getElementById("statTotal");
+  const statToday = document.getElementById("statToday");
+  const statSites = document.getElementById("statSites");
+  const topDomains = document.getElementById("topDomains");
+  const resetStats = document.getElementById("resetStats");
+  const whitelistInput = document.getElementById("whitelistInput");
+  const addWhitelist = document.getElementById("addWhitelist");
+  const whitelistList = document.getElementById("whitelistList");
+  const customInput = document.getElementById("customInput");
+  const addCustom = document.getElementById("addCustom");
+  const customList = document.getElementById("customList");
+  const exportBtn = document.getElementById("exportBtn");
+  const importBtn = document.getElementById("importBtn");
+  const importFile = document.getElementById("importFile");
+  const importStatus = document.getElementById("importStatus");
+
+  function notifySettingsChanged() {
+    chrome.runtime.sendMessage({ type: "SETTINGS_CHANGED" });
+  }
+
+  function cleanDomain(value) {
+    return value
+      .trim()
+      .replace(/^https?:\/\//, "")
+      .replace(/\/.*$/, "")
+      .toLowerCase();
+  }
+
+  async function renderStats() {
+    const stats = await AdVanish.getStats();
+    statTotal.textContent = stats.totalBlocked || 0;
+    statToday.textContent = stats.todayBlocked || 0;
+    const domains = Object.entries(stats.perDomain || {}).sort((a, b) => b[1] - a[1]);
+    statSites.textContent = domains.length;
+    topDomains.innerHTML = "";
+    domains.slice(0, 5).forEach(([domain, count]) => {
+      const li = document.createElement("li");
+      li.textContent = `${domain} — ${count} blocked`;
+      topDomains.appendChild(li);
+    });
+  }
+
+  async function renderSettings() {
+    const settings = await AdVanish.getSettings();
+    enabledToggle.checked = !!settings.enabled;
+    notifToggle.checked = !!settings.notifications;
+
+    whitelistList.innerHTML = "";
+    (settings.whitelist || []).forEach((domain) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${domain}</span>`;
+      const btn = document.createElement("button");
+      btn.className = "chip-remove";
+      btn.textContent = "×";
+      btn.addEventListener("click", async () => {
+        const s = await AdVanish.getSettings();
+        await AdVanish.setSettings({ whitelist: (s.whitelist || []).filter((d) => d !== domain) });
+        notifySettingsChanged();
+        renderSettings();
+      });
+      li.appendChild(btn);
+      whitelistList.appendChild(li);
+    });
+
+    customList.innerHTML = "";
+    (settings.customRules || []).forEach((rule, idx) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${rule.pattern}</span>`;
+      const btn = document.createElement("button");
+      btn.className = "chip-remove";
+      btn.textContent = "×";
+      btn.addEventListener("click", async () => {
+        const s = await AdVanish.getSettings();
+        const rules = [...(s.customRules || [])];
+        rules.splice(idx, 1);
+        await AdVanish.setSettings({ customRules: rules });
+        notifySettingsChanged();
+        renderSettings();
+      });
+      li.appendChild(btn);
+      customList.appendChild(li);
+    });
+  }
+
+  enabledToggle.addEventListener("change", async () => {
+    await AdVanish.setSettings({ enabled: enabledToggle.checked });
+    notifySettingsChanged();
+  });
+
+  notifToggle.addEventListener("change", async () => {
+    await AdVanish.setSettings({ notifications: notifToggle.checked });
+  });
+
+  addWhitelist.addEventListener("click", async () => {
+    const domain = cleanDomain(whitelistInput.value);
+    if (!domain) return;
+    const settings = await AdVanish.getSettings();
+    const whitelist = settings.whitelist || [];
+    if (!whitelist.includes(domain)) {
+      await AdVanish.setSettings({ whitelist: [...whitelist, domain] });
+      notifySettingsChanged();
+    }
+    whitelistInput.value = "";
+    renderSettings();
+  });
+  whitelistInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") addWhitelist.click();
+  });
+
+  addCustom.addEventListener("click", async () => {
+    const pattern = customInput.value.trim();
+    if (!pattern) return;
+    const settings = await AdVanish.getSettings();
+    const customRules = settings.customRules || [];
+    customRules.push({ pattern });
+    await AdVanish.setSettings({ customRules });
+    notifySettingsChanged();
+    customInput.value = "";
+    renderSettings();
+  });
+  customInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") addCustom.click();
+  });
+
+  resetStats.addEventListener("click", async () => {
+    chrome.runtime.sendMessage({ type: "RESET_STATS" }, () => renderStats());
+  });
+
+  exportBtn.addEventListener("click", async () => {
+    const settings = await AdVanish.getSettings();
+    const stats = await AdVanish.getStats();
+    const blob = new Blob([JSON.stringify({ settings, stats }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ad-vanish-settings.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  importBtn.addEventListener("click", () => importFile.click());
+  importFile.addEventListener("change", async () => {
+    const file = importFile.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (data.settings) await AdVanish.setSettings(data.settings);
+      if (data.stats) await chrome.storage.local.set(data.stats);
+      notifySettingsChanged();
+      importStatus.textContent = "Settings imported successfully.";
+      renderSettings();
+      renderStats();
+    } catch (e) {
+      importStatus.textContent = "Import failed: invalid file.";
+    }
+    importFile.value = "";
+  });
+
+  await renderSettings();
+  await renderStats();
+})();

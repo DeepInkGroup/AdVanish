@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ad Vanish — Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <img src="../icons/icon48.png" alt="" class="page-icon" />
+      <div>
+        <h1>Ad Vanish</h1>
+        <p class="subtitle">Settings &amp; whitelist</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>General</h2>
+      <div class="row">
+        <div>
+          <div class="row-title">Enable Ad Vanish</div>
+          <div class="row-desc">Master switch for all ad blocking.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="enabledToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">Notifications</div>
+          <div class="row-desc">Notify when a batch of ads is blocked.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="notifToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Stats overview</h2>
+      <div class="stats-row">
+        <div class="stat-box">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-lbl">Total blocked</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="statToday">0</span>
+          <span class="stat-lbl">Blocked today</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="statSites">0</span>
+          <span class="stat-lbl">Sites with activity</span>
+        </div>
+      </div>
+      <ol class="top-domains" id="topDomains"></ol>
+      <button class="btn btn-ghost" id="resetStats">Reset stats</button>
+    </section>
+
+    <section class="panel">
+      <h2>Whitelist</h2>
+      <p class="row-desc">Ad Vanish won't block anything on these sites.</p>
+      <div class="add-row">
+        <input type="text" id="whitelistInput" placeholder="example.com" />
+        <button class="btn btn-primary" id="addWhitelist">Add</button>
+      </div>
+      <ul class="chip-list" id="whitelistList"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Custom filter lists</h2>
+      <p class="row-desc">Add extra domains or URL patterns to block, beyond the built-in list.</p>
+      <div class="add-row">
+        <input type="text" id="customInput" placeholder="||example-ads.com^" />
+        <button class="btn btn-primary" id="addCustom">Add</button>
+      </div>
+      <ul class="chip-list" id="customList"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Import / export</h2>
+      <p class="row-desc">Back up or restore your settings, whitelist, and custom filters.</p>
+      <div class="add-row">
+        <button class="btn btn-ghost" id="exportBtn">Export settings</button>
+        <button class="btn btn-ghost" id="importBtn">Import settings</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+      <p class="row-desc" id="importStatus"></p>
+    </section>
+  </div>
+  <script src="../lib/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
