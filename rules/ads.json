@@ -88,5 +88,8 @@
   { "id": 87, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||adyoulike.com^", "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "ping", "other"] } },
   { "id": 88, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||gemius.pl^", "resourceTypes": ["script", "xmlhttprequest", "image", "ping", "other"] } },
   { "id": 89, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||edge.ads.twitch.tv^", "resourceTypes": ["script", "xmlhttprequest", "media", "sub_frame", "other"] } },
-  { "id": 90, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||countess.twitch.tv^", "resourceTypes": ["xmlhttprequest", "ping", "other"] } }
+  { "id": 90, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||countess.twitch.tv^", "resourceTypes": ["xmlhttprequest", "ping", "other"] } },
+  { "id": 91, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||adswizz.com^", "resourceTypes": ["script", "xmlhttprequest", "media", "sub_frame", "ping", "other"] } },
+  { "id": 92, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||music.youtube.com/api/stats/ads", "resourceTypes": ["xmlhttprequest", "ping", "other"] } },
+  { "id": 93, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||music.youtube.com/pagead/", "resourceTypes": ["script", "xmlhttprequest", "sub_frame", "ping", "other"] } }
 ]

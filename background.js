@@ -78,13 +78,14 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 // Keep declarativeNetRequest dynamic rules (whitelist allow-rules + custom block rules) in sync with settings.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "sync") return;
-  if (changes.whitelist || changes.customRules || changes.enabled) {
+  if (changes.whitelist || changes.customRules || changes.blacklist || changes.enabled) {
     AdVanish.getSettings().then(rebuildDynamicRules);
   }
 });
 
 const WHITELIST_RULE_ID_BASE = 20000;
 const CUSTOM_RULE_ID_BASE = 30000;
+const BLACKLIST_RULE_ID_BASE = 40000;
 
 async function rebuildDynamicRules(settings) {
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
@@ -114,6 +115,16 @@ async function rebuildDynamicRules(settings) {
       });
     });
   }
+
+  // Blacklisted sites are fully blocked regardless of the master ad-blocking switch.
+  (settings.blacklist || []).forEach((domain, i) => {
+    addRules.push({
+      id: BLACKLIST_RULE_ID_BASE + i,
+      priority: 3,
+      action: { type: "block" },
+      condition: { requestDomains: [domain], resourceTypes: ["main_frame"] },
+    });
+  });
 
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
 

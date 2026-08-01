@@ -9,6 +9,9 @@
   const whitelistInput = document.getElementById("whitelistInput");
   const addWhitelist = document.getElementById("addWhitelist");
   const whitelistList = document.getElementById("whitelistList");
+  const blacklistInput = document.getElementById("blacklistInput");
+  const addBlacklist = document.getElementById("addBlacklist");
+  const blacklistList = document.getElementById("blacklistList");
   const customInput = document.getElementById("customInput");
   const addCustom = document.getElementById("addCustom");
   const customList = document.getElementById("customList");
@@ -65,6 +68,23 @@
       whitelistList.appendChild(li);
     });
 
+    blacklistList.innerHTML = "";
+    (settings.blacklist || []).forEach((domain) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${domain}</span>`;
+      const btn = document.createElement("button");
+      btn.className = "chip-remove";
+      btn.textContent = "×";
+      btn.addEventListener("click", async () => {
+        const s = await AdVanish.getSettings();
+        await AdVanish.setSettings({ blacklist: (s.blacklist || []).filter((d) => d !== domain) });
+        notifySettingsChanged();
+        renderSettings();
+      });
+      li.appendChild(btn);
+      blacklistList.appendChild(li);
+    });
+
     customList.innerHTML = "";
     (settings.customRules || []).forEach((rule, idx) => {
       const li = document.createElement("li");
@@ -108,6 +128,22 @@
   });
   whitelistInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") addWhitelist.click();
+  });
+
+  addBlacklist.addEventListener("click", async () => {
+    const domain = cleanDomain(blacklistInput.value);
+    if (!domain) return;
+    const settings = await AdVanish.getSettings();
+    const blacklist = settings.blacklist || [];
+    if (!blacklist.includes(domain)) {
+      await AdVanish.setSettings({ blacklist: [...blacklist, domain] });
+      notifySettingsChanged();
+    }
+    blacklistInput.value = "";
+    renderSettings();
+  });
+  blacklistInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") addBlacklist.click();
   });
 
   addCustom.addEventListener("click", async () => {

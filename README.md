@@ -11,6 +11,9 @@ A Chrome extension that blocks ads on YouTube, Twitch, other video/stream sites,
 - **Network-level blocking** — a `declarativeNetRequest` ruleset blocks requests to major ad and tracking networks (Doubleclick, Google Ads, Taboola, Outbrain, Criteo, PubMatic, VAST/VMAP video-ad endpoints, and more) before they ever load.
 - **YouTube** — hides feed/display ads, auto-clicks "Skip Ad", and fast-forwards + mutes unskippable video ads.
 - **Twitch** — hides banner ads and mutes the stream during ad breaks.
+- **YouTube Music** — same skip/hide/mute treatment as YouTube, tuned for the music player.
+- **SoundCloud** — hides banner/companion ads and mutes + skips past audio ad breaks.
+- **Spotify Web Player** — hides banner ads and mutes audio ad breaks.
 - **General web** — cosmetic hiding of common ad containers plus best-effort "Skip Ad" auto-clicking on any site.
 - **Stats dashboard** — live badge counter, ads blocked per page / today / total, right from the popup.
 - **Per-site whitelist** — pause blocking on specific sites with one click.

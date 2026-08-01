@@ -70,6 +70,16 @@
     </section>
 
     <section class="panel">
+      <h2>Blacklist</h2>
+      <p class="row-desc">Completely block access to these sites (they won't load at all), regardless of the master switch.</p>
+      <div class="add-row">
+        <input type="text" id="blacklistInput" placeholder="example.com" />
+        <button class="btn btn-primary" id="addBlacklist">Add</button>
+      </div>
+      <ul class="chip-list" id="blacklistList"></ul>
+    </section>
+
+    <section class="panel">
       <h2>Custom filter lists</h2>
       <p class="row-desc">Add extra domains or URL patterns to block, beyond the built-in list.</p>
       <div class="add-row">
