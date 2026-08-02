@@ -120,6 +120,7 @@
         <input type="text" id="whitelistInput" placeholder="example.com" />
         <button class="btn btn-primary" id="addWhitelist">Add</button>
       </div>
+      <input type="text" id="whitelistSearch" class="search-input" placeholder="Search whitelist…" />
       <ul class="chip-list" id="whitelistList"></ul>
     </section>
 
@@ -130,6 +131,7 @@
         <input type="text" id="blacklistInput" placeholder="example.com" />
         <button class="btn btn-primary" id="addBlacklist">Add</button>
       </div>
+      <input type="text" id="blacklistSearch" class="search-input" placeholder="Search blacklist…" />
       <ul class="chip-list" id="blacklistList"></ul>
     </section>
 
@@ -141,6 +143,18 @@
         <button class="btn btn-primary" id="addCustom">Add</button>
       </div>
       <ul class="chip-list" id="customList"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Auto-updating filter list <span class="beta-tag">Optional</span></h2>
+      <p class="row-desc">Point this at a plain domain-block list URL (one domain per line, hosts-file format, or simple <code>||domain.com^</code> lines) and it'll refresh automatically once a day. Only use lists from sources you trust — this is a live, external source of block rules.</p>
+      <div class="add-row">
+        <input type="text" id="remoteFilterInput" placeholder="https://example.com/hosts.txt" />
+        <button class="btn btn-primary" id="saveRemoteFilter">Save</button>
+        <button class="btn btn-ghost" id="updateRemoteFilter">Update now</button>
+      </div>
+      <p class="row-desc" id="remoteFilterStatus">Not configured.</p>
+      <button class="btn btn-ghost" id="removeRemoteFilter">Remove</button>
     </section>
 
     <section class="panel">

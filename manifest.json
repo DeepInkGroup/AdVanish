@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Ad Vanish — Video & Stream Ad Blocker",
-  "version": "1.1.6",
-  "description": "Blocks ads on YouTube, Twitch, Dailymotion, music platforms, social feeds, and the web — including image ads. Network-level blocking plus smart in-page ad skipping, with a clean stats dashboard.",
+  "version": "1.1.7",
+  "description": "Blocks ads on YouTube, Twitch, Dailymotion, Rutube, music platforms, social feeds, VK/OK/Zen, Telegram, and the web — including image ads. Supports auto-updating filter lists.",
   "author": "DeepInk Group",
   "homepage_url": "https://github.com/DeepInkGroup/AdVanish",
   "icons": {
@@ -30,7 +30,8 @@
     "webRequest",
     "tabs",
     "webNavigation",
-    "notifications"
+    "notifications",
+    "alarms"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -109,8 +110,20 @@
       "all_frames": false
     },
     {
-      "matches": ["*://*.vk.com/*", "*://*.ok.ru/*"],
+      "matches": ["*://*.vk.com/*", "*://*.ok.ru/*", "*://*.dzen.ru/*", "*://zen.yandex.ru/*"],
       "js": ["lib/storage.js", "content/vk.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": ["*://*.rutube.ru/*"],
+      "js": ["lib/storage.js", "content/rutube.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": ["*://web.telegram.org/*"],
+      "js": ["lib/storage.js", "content/telegram.js"],
       "run_at": "document_idle",
       "all_frames": false
     },
@@ -133,7 +146,11 @@
         "*://*.reddit.com/*",
         "*://*.dailymotion.com/*",
         "*://*.vk.com/*",
-        "*://*.ok.ru/*"
+        "*://*.ok.ru/*",
+        "*://*.dzen.ru/*",
+        "*://zen.yandex.ru/*",
+        "*://*.rutube.ru/*",
+        "*://web.telegram.org/*"
       ],
       "js": ["lib/storage.js", "content/common.js"],
       "run_at": "document_idle",

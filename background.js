@@ -16,12 +16,14 @@ chrome.runtime.onInstalled.addListener(async () => {
   await AdVanish.setSettings(settings); // ensures defaults are persisted
   showBadgeSetting = settings.showBadge !== false;
   rebuildDynamicRules(settings);
+  ensureFilterAlarm(settings);
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   const settings = await AdVanish.getSettings();
   showBadgeSetting = settings.showBadge !== false;
   rebuildDynamicRules(settings);
+  ensureFilterAlarm(settings);
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
@@ -77,6 +79,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     } else if (message?.type === "RESET_STATS") {
       await chrome.storage.local.set(AdVanish.STATS_DEFAULTS);
       sendResponse({ ok: true });
+    } else if (message?.type === "UPDATE_FILTER_LIST_NOW") {
+      const settings = await AdVanish.getSettings();
+      const result = await updateRemoteFilterList(settings.remoteFilterListUrl);
+      sendResponse(result);
     }
   })();
   return true; // keep the message channel open for the async response
@@ -106,11 +112,84 @@ chrome.storage.onChanged.addListener((changes, area) => {
       chrome.action.setBadgeText({ tabId, text }).catch(() => {});
     });
   }
+  if (changes.remoteFilterListUrl) {
+    AdVanish.getSettings().then(ensureFilterAlarm);
+  }
 });
 
 const WHITELIST_RULE_ID_BASE = 20000;
 const CUSTOM_RULE_ID_BASE = 30000;
 const BLACKLIST_RULE_ID_BASE = 40000;
+const REMOTE_RULE_ID_BASE = 50000;
+const MAX_REMOTE_DOMAINS = 3000;
+const FILTER_ALARM_NAME = "advanish-filter-update";
+
+async function ensureFilterAlarm(settings) {
+  if (settings.remoteFilterListUrl) {
+    chrome.alarms.create(FILTER_ALARM_NAME, { periodInMinutes: 1440 });
+  } else {
+    chrome.alarms.clear(FILTER_ALARM_NAME);
+  }
+}
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== FILTER_ALARM_NAME) return;
+  const settings = await AdVanish.getSettings();
+  if (settings.remoteFilterListUrl) updateRemoteFilterList(settings.remoteFilterListUrl);
+});
+
+// Accepts plain domain-per-line lists, hosts-file format ("0.0.0.0 domain.com"), and
+// simple Adblock-style "||domain.com^" lines. Anything else (cosmetic rules, regex,
+// exception rules, etc.) is intentionally ignored rather than guessed at.
+function parseFilterListText(text) {
+  const domains = new Set();
+  const lines = text.split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#") || line.startsWith("!")) continue;
+
+    let domain = null;
+    const hostsMatch = line.match(/^(?:0\.0\.0\.0|127\.0\.0\.1)\s+([^\s#]+)/);
+    const abpMatch = line.match(/^\|\|([a-z0-9.-]+)\^?$/i);
+    if (hostsMatch) domain = hostsMatch[1];
+    else if (abpMatch) domain = abpMatch[1];
+    else if (/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(line)) domain = line;
+
+    if (domain) {
+      domain = domain.toLowerCase().replace(/^www\./, "");
+      if (domain !== "localhost" && domain !== "local") domains.add(domain);
+    }
+    if (domains.size >= MAX_REMOTE_DOMAINS) break;
+  }
+  return Array.from(domains);
+}
+
+async function updateRemoteFilterList(url) {
+  if (!url) return { ok: false, error: "No URL configured" };
+  await AdVanish.setRemoteFilterList({ remoteFilterLastAttempt: Date.now() });
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    if (text.length > 5_000_000) throw new Error("List too large (over 5 MB)");
+    const domains = parseFilterListText(text);
+    if (!domains.length) throw new Error("No valid domains found in that list");
+
+    await AdVanish.setRemoteFilterList({
+      remoteFilterDomains: domains,
+      remoteFilterLastUpdated: Date.now(),
+      remoteFilterLastError: "",
+      remoteFilterSourceUrl: url,
+    });
+    const settings = await AdVanish.getSettings();
+    await rebuildDynamicRules(settings);
+    return { ok: true, count: domains.length };
+  } catch (err) {
+    const message = String(err?.message || err);
+    await AdVanish.setRemoteFilterList({ remoteFilterLastError: message });
+    return { ok: false, error: message };
+  }
+}
 
 // rebuildDynamicRules can be triggered from several places in quick succession
 // (onInstalled, onStartup, the SETTINGS_CHANGED message, and storage.onChanged all fire
@@ -152,6 +231,19 @@ async function applyDynamicRules(settings) {
         },
       });
     });
+
+    const remote = await AdVanish.getRemoteFilterList();
+    (remote.remoteFilterDomains || []).forEach((domain, i) => {
+      addRules.push({
+        id: REMOTE_RULE_ID_BASE + i,
+        priority: 1,
+        action: { type: "block" },
+        condition: {
+          requestDomains: [domain],
+          resourceTypes: ["script", "xmlhttprequest", "image", "media", "sub_frame", "ping", "other"],
+        },
+      });
+    });
   }
 
   // Blacklisted sites are fully blocked regardless of the master ad-blocking switch.
@@ -163,6 +255,10 @@ async function applyDynamicRules(settings) {
       condition: { requestDomains: [domain], resourceTypes: ["main_frame"] },
     });
   });
+
+  // Safety margin under Chrome's ~5000 dynamic-rule quota, in case the remote list plus
+  // a large user-managed whitelist/blacklist/custom-rules set ever adds up close to it.
+  if (addRules.length > 4900) addRules.length = 4900;
 
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
 

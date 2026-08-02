@@ -1,8 +1,8 @@
-// VK (vk.com) and OK.ru (Odnoklassniki) sponsored-post hiding: same conservative approach
-// as social.js — only hides a feed item when an exact "Реклама" (Russian for
-// "Advertisement") label is found inside a recognized post-container element. Falls back
-// to doing nothing (rather than guessing an ancestor) when no known container matches, to
-// avoid hiding unrelated content on these sites' undocumented, frequently-changing DOM.
+// VK (vk.com), OK.ru (Odnoklassniki), and Yandex Zen (dzen.ru) ad blocking: hides feed
+// posts labeled "Реклама" (Russian for "Advertisement"), hides banner/sidebar ad slots,
+// and mutes video pre-roll ads. These sites don't publish their DOM structure and change
+// it often, so container/player detection stays conservative — no guessing an ancestor
+// when nothing recognizable matches, to avoid hiding unrelated content.
 (async function () {
   const settings = await AdVanish.getSettings();
   if (!settings.enabled) return;
@@ -17,6 +17,9 @@
     ".feed-w",
     ".post_item",
     '[data-l*="postView" i]',
+    "article",
+    ".card",
+    ".feed-card",
   ];
 
   const DISPLAY_AD_SELECTORS = [
@@ -25,7 +28,16 @@
     '[class*="banner-ad" i]',
     '[id*="ad-banner" i]',
     "ins.adsbygoogle",
+    ".ads_left",
+    ".side_ads",
+    ".MarketAdvertBlock",
+    ".ad_left_column",
+    ".b-banner",
+    ".vp-do-banner",
+    '[class*="adsWidget" i]',
   ];
+
+  const PLAYER_SELECTORS = ['[class*="videoplayer" i]', '[class*="VideoPlayer" i]', ".video_ads_block"];
 
   let blockedThisLoad = 0;
   let reportTimer = null;
@@ -88,6 +100,37 @@
     return found;
   }
 
+  function isVisible(el) {
+    return !!el && (el.offsetParent !== null || el.getClientRects().length > 0);
+  }
+
+  function findVideoAdIndicator() {
+    for (const selector of PLAYER_SELECTORS) {
+      const player = document.querySelector(selector);
+      if (!player) continue;
+      const adEl = player.querySelector('[class*="ads" i], [class*="Ads" i]');
+      if (isVisible(adEl)) return player;
+    }
+    return null;
+  }
+
+  let mutedForAd = false;
+  function handleVideoAdState() {
+    const adPlayer = findVideoAdIndicator();
+    const video = adPlayer ? adPlayer.querySelector("video") || document.querySelector("video") : null;
+
+    if (adPlayer) {
+      if (!mutedForAd) {
+        mutedForAd = true;
+        reportBlocked(1);
+      }
+      if (video) video.muted = true;
+    } else if (mutedForAd) {
+      mutedForAd = false;
+      document.querySelectorAll("video").forEach((el) => (el.muted = false));
+    }
+  }
+
   const initialHidden = sweepDisplayAds(document) + hideAdPosts(document);
   if (initialHidden) reportBlocked(initialHidden);
 
@@ -100,6 +143,9 @@
       });
     }
     if (hidden) reportBlocked(hidden);
+    handleVideoAdState();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  setInterval(handleVideoAdState, 500);
 })();

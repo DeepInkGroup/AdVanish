@@ -51,6 +51,7 @@
 
     <h2>Data collection</h2>
     <p>Ad Vanish does not collect, transmit, or sell any personal data. It does not use analytics, and it does not communicate with any DeepInk Group server — there isn't one. Everything the extension does happens locally, inside your own browser.</p>
+    <p>The one exception is opt-in and entirely under your control: the optional "auto-updating filter list" setting. If you turn it on and provide a URL, the extension fetches <em>only that URL</em> — chosen by you, not DeepInk Group — on a daily schedule, to keep an additional domain block list current. No other data is sent as part of that request beyond a standard HTTP fetch.</p>
 
     <h2>What is stored, and where</h2>
     <ul>
@@ -67,6 +68,7 @@
       <li><strong>webNavigation</strong> — used to reset the per-page blocked counter when you navigate to a new page.</li>
       <li><strong>storage</strong> — used to save your settings and stats as described above.</li>
       <li><strong>notifications</strong> — used only if you enable the optional notification setting.</li>
+      <li><strong>alarms</strong> — schedules the daily refresh for the optional auto-updating filter list. Unused unless you configure that setting.</li>
     </ul>
 
     <h2>Third parties</h2>

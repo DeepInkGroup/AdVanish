@@ -14,12 +14,19 @@
   const whitelistInput = document.getElementById("whitelistInput");
   const addWhitelist = document.getElementById("addWhitelist");
   const whitelistList = document.getElementById("whitelistList");
+  const whitelistSearch = document.getElementById("whitelistSearch");
   const blacklistInput = document.getElementById("blacklistInput");
   const addBlacklist = document.getElementById("addBlacklist");
   const blacklistList = document.getElementById("blacklistList");
+  const blacklistSearch = document.getElementById("blacklistSearch");
   const customInput = document.getElementById("customInput");
   const addCustom = document.getElementById("addCustom");
   const customList = document.getElementById("customList");
+  const remoteFilterInput = document.getElementById("remoteFilterInput");
+  const saveRemoteFilter = document.getElementById("saveRemoteFilter");
+  const updateRemoteFilter = document.getElementById("updateRemoteFilter");
+  const removeRemoteFilter = document.getElementById("removeRemoteFilter");
+  const remoteFilterStatus = document.getElementById("remoteFilterStatus");
   const exportBtn = document.getElementById("exportBtn");
   const importBtn = document.getElementById("importBtn");
   const importFile = document.getElementById("importFile");
@@ -33,12 +40,36 @@
     document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
   }
 
+  function filterChipList(listEl, query) {
+    const q = query.trim().toLowerCase();
+    Array.from(listEl.children).forEach((li) => {
+      const text = li.textContent.toLowerCase();
+      li.style.display = !q || text.includes(q) ? "" : "none";
+    });
+  }
+
   function cleanDomain(value) {
     return value
       .trim()
       .replace(/^https?:\/\//, "")
       .replace(/\/.*$/, "")
       .toLowerCase();
+  }
+
+  async function renderRemoteFilterStatus() {
+    const remote = await AdVanish.getRemoteFilterList();
+    if (!remote.remoteFilterSourceUrl && !remoteFilterInput.value) {
+      remoteFilterStatus.textContent = "Not configured.";
+    } else if (remote.remoteFilterLastError) {
+      const lastGood = remote.remoteFilterLastUpdated
+        ? `last successful update ${new Date(remote.remoteFilterLastUpdated).toLocaleString()}`
+        : "never updated successfully";
+      remoteFilterStatus.textContent = `Error: ${remote.remoteFilterLastError} (${lastGood})`;
+    } else if (remote.remoteFilterLastUpdated) {
+      remoteFilterStatus.textContent = `${remote.remoteFilterDomains.length} domains loaded — last updated ${new Date(remote.remoteFilterLastUpdated).toLocaleString()}`;
+    } else {
+      remoteFilterStatus.textContent = "Configured, not updated yet — click \"Update now\".";
+    }
   }
 
   async function renderStats() {
@@ -63,6 +94,7 @@
     badgeToggle.checked = settings.showBadge !== false;
     adImagesToggle.checked = settings.blockAdImages !== false;
     cookieBannerToggle.checked = !!settings.hideCookieBanners;
+    remoteFilterInput.value = settings.remoteFilterListUrl || "";
     applyTheme(settings.darkMode);
 
     whitelistList.innerHTML = "";
@@ -81,6 +113,7 @@
       li.appendChild(btn);
       whitelistList.appendChild(li);
     });
+    filterChipList(whitelistList, whitelistSearch.value);
 
     blacklistList.innerHTML = "";
     (settings.blacklist || []).forEach((domain) => {
@@ -98,6 +131,7 @@
       li.appendChild(btn);
       blacklistList.appendChild(li);
     });
+    filterChipList(blacklistList, blacklistSearch.value);
 
     customList.innerHTML = "";
     (settings.customRules || []).forEach((rule, idx) => {
@@ -168,6 +202,7 @@
   whitelistInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") addWhitelist.click();
   });
+  whitelistSearch.addEventListener("input", () => filterChipList(whitelistList, whitelistSearch.value));
 
   addBlacklist.addEventListener("click", async () => {
     const domain = cleanDomain(blacklistInput.value);
@@ -184,6 +219,7 @@
   blacklistInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") addBlacklist.click();
   });
+  blacklistSearch.addEventListener("input", () => filterChipList(blacklistList, blacklistSearch.value));
 
   addCustom.addEventListener("click", async () => {
     const pattern = customInput.value.trim();
@@ -198,6 +234,38 @@
   });
   customInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") addCustom.click();
+  });
+
+  async function triggerFilterUpdate() {
+    const url = remoteFilterInput.value.trim();
+    if (!url) {
+      remoteFilterStatus.textContent = "Enter a URL first.";
+      return;
+    }
+    await AdVanish.setSettings({ remoteFilterListUrl: url });
+    remoteFilterStatus.textContent = "Updating…";
+    chrome.runtime.sendMessage({ type: "UPDATE_FILTER_LIST_NOW" }, (result) => {
+      if (chrome.runtime.lastError) {
+        remoteFilterStatus.textContent = `Error: ${chrome.runtime.lastError.message}`;
+        return;
+      }
+      if (result?.ok) {
+        remoteFilterStatus.textContent = `${result.count} domains loaded — last updated ${new Date().toLocaleString()}`;
+      } else {
+        renderRemoteFilterStatus();
+      }
+    });
+  }
+
+  saveRemoteFilter.addEventListener("click", triggerFilterUpdate);
+  updateRemoteFilter.addEventListener("click", triggerFilterUpdate);
+
+  removeRemoteFilter.addEventListener("click", async () => {
+    await AdVanish.setSettings({ remoteFilterListUrl: "" });
+    await chrome.storage.local.set(AdVanish.REMOTE_FILTER_DEFAULTS);
+    notifySettingsChanged();
+    remoteFilterInput.value = "";
+    renderRemoteFilterStatus();
   });
 
   resetStats.addEventListener("click", async () => {
@@ -229,6 +297,7 @@
       importStatus.textContent = "Settings imported successfully.";
       renderSettings();
       renderStats();
+      renderRemoteFilterStatus();
     } catch (e) {
       importStatus.textContent = "Import failed: invalid file.";
     }
@@ -237,4 +306,5 @@
 
   await renderSettings();
   await renderStats();
+  await renderRemoteFilterStatus();
 })();

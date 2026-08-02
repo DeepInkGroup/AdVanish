@@ -17,13 +17,17 @@ A Chrome extension that blocks ads on YouTube, Twitch, other video/stream sites,
 - **SoundCloud** — hides banner/companion ads and mutes + skips past audio ad breaks.
 - **Spotify Web Player, Deezer, Pandora** — hides banner ads and mutes audio ad breaks.
 - **Facebook, Instagram, Twitter/X, Reddit** — hides feed posts labeled "Sponsored"/"Promoted" (best-effort, English UI).
-- **VK, OK.ru** — hides posts labeled "Реклама" and blocks common Russian ad networks (Yandex AN, AdFox, AdRiver, SMI2, Mail.ru Ads).
+- **VK, OK.ru, Yandex Zen** — hides posts labeled "Реклама", mutes video pre-roll ads on VK/OK, and blocks common Russian ad networks (Yandex AN, AdFox, AdRiver, SMI2, Mail.ru Ads).
+- **Rutube** — hides display ads and mutes video ad breaks.
+- **Telegram Web** — hides sponsored messages in channels.
 - **General web** — cosmetic hiding of common ad containers plus best-effort "Skip Ad" auto-clicking on any site.
 - **Cookie banners** *(experimental, off by default)* — optionally hides common cookie-consent popups.
+- **Auto-updating filter list** *(optional)* — point it at a plain domain-block list URL and it refreshes automatically once a day, on top of the built-in ruleset.
 - **Stats dashboard** — live badge counter, ads blocked per page / today / total, right from the popup.
 - **Per-site whitelist** — pause blocking on specific sites with one click.
 - **Blacklist** — fully block access to specific sites, independent of ad blocking.
 - **Custom filters** — add your own block patterns from the settings page.
+- **Search** — quickly find entries in a long whitelist or blacklist.
 - **Dark mode** — manual light/dark theme switch for the popup and settings page.
 - **Keyboard shortcut** — toggle blocking on/off from anywhere (configurable in settings).
 - **Import/export** — back up or restore your settings as JSON.
@@ -52,8 +56,8 @@ manifest.json           Manifest V3 configuration
 background.js           Service worker: stats, badge, dynamic rules
 rules/ads.json           Static declarativeNetRequest block rules
 content/                 Per-site content scripts (youtube.js, youtube-music.js, twitch.js,
-                         dailymotion.js, soundcloud.js, spotify.js, deezer.js, pandora.js,
-                         social.js, common.js)
+                         dailymotion.js, rutube.js, soundcloud.js, spotify.js, deezer.js,
+                         pandora.js, social.js, vk.js, telegram.js, common.js)
 docs/                    GitHub Pages site (landing page + privacy policy)
 lib/storage.js           Shared settings/stats helpers
 popup/                   Extension popup UI
@@ -73,7 +77,7 @@ icons/                   Extension icons
 
 ## Privacy
 
-Ad Vanish collects no personal data and has no servers of its own — everything runs locally in your browser. Full details: **[Privacy Policy](https://deepinkgroup.github.io/AdVanish/privacy.html)**.
+Ad Vanish collects no personal data and has no servers of its own — everything runs locally in your browser. The one exception is opt-in: if you configure the auto-updating filter list, the extension fetches only the URL you provide, on your device. Full details: **[Privacy Policy](https://deepinkgroup.github.io/AdVanish/privacy.html)**.
 
 ## License
 
