@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ad Vanish — Privacy Policy</title>
+<style>
+  :root {
+    --accent: #10b981;
+    --accent-dark: #059669;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  .updated { color: var(--muted); font-size: 13px; margin-bottom: 32px; }
+  h2 { font-size: 17px; margin-top: 32px; }
+  p, li { font-size: 14.5px; }
+  ul { padding-left: 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 24px;
+  }
+  a { color: var(--accent-dark); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Ad Vanish — Privacy Policy</h1>
+    <p class="updated">Last updated: August 2026</p>
+
+    <p>Ad Vanish is a Chrome extension built by <strong>DeepInk Group</strong> that blocks ads on video, streaming, and music sites, and across the general web. This page explains what data the extension handles.</p>
+
+    <h2>Data collection</h2>
+    <p>Ad Vanish does not collect, transmit, or sell any personal data. It does not use analytics, and it does not communicate with any DeepInk Group server — there isn't one. Everything the extension does happens locally, inside your own browser.</p>
+
+    <h2>What is stored, and where</h2>
+    <ul>
+      <li><strong>Settings</strong> (on/off state, whitelist, blacklist, custom filters, dark mode, notification preference) are stored using Chrome's <code>chrome.storage.sync</code> API. If you're signed into Chrome, this data syncs across your own devices through your Google account — it never passes through DeepInk Group.</li>
+      <li><strong>Stats</strong> (ads blocked today/total, per-domain counts) are stored locally using <code>chrome.storage.local</code> and never leave your device.</li>
+    </ul>
+
+    <h2>Why each permission is needed</h2>
+    <ul>
+      <li><strong>Host permissions (all sites)</strong> — required so the built-in block rules and content scripts can run on any site you visit.</li>
+      <li><strong>declarativeNetRequest</strong> — blocks requests to known ad/tracking domains before they load. Chrome evaluates these rules itself; the extension doesn't see your browsing history through this permission.</li>
+      <li><strong>webRequest</strong> — used only to detect when a request was cancelled (<code>ERR_BLOCKED_BY_CLIENT</code>), so the "ads blocked" counter can be shown. No request content is read or stored.</li>
+      <li><strong>tabs</strong> — used to read the current tab's domain, so the popup can show a per-site pause toggle.</li>
+      <li><strong>webNavigation</strong> — used to reset the per-page blocked counter when you navigate to a new page.</li>
+      <li><strong>storage</strong> — used to save your settings and stats as described above.</li>
+      <li><strong>notifications</strong> — used only if you enable the optional notification setting.</li>
+    </ul>
+
+    <h2>Third parties</h2>
+    <p>Ad Vanish does not embed any third-party analytics, advertising, or tracking SDKs. It is fully open source.</p>
+
+    <div class="card">
+      <p style="margin:0">Source code: <a href="https://github.com/DeepInkGroup/AdVanish">github.com/DeepInkGroup/AdVanish</a><br />
+      Contact: <a href="https://t.me/DeepInkGroup">t.me/DeepInkGroup</a></p>
+    </div>
+  </div>
+</body>
+</html>

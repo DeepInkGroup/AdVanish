@@ -40,15 +40,19 @@ function bumpBadge(tabId, delta) {
   chrome.action.setBadgeText({ tabId, text }).catch(() => {});
 }
 
-// Network-level blocks: only fires when "declarativeNetRequestFeedback" permission is granted
-// (available for unpacked/dev-mode extensions), used here for live stats + badge.
-if (chrome.declarativeNetRequest.onRuleMatchedDebug) {
-  chrome.declarativeNetRequest.onRuleMatchedDebug.addListener(async (info) => {
-    const hostname = hostnameFromUrl(info.request.url);
+// Approximate network-level block counting: declarativeNetRequest doesn't report which
+// rule matched in a published (packed) extension, so instead we watch for requests that
+// fail with ERR_BLOCKED_BY_CLIENT — Chrome's error for "cancelled by an extension" — which
+// is what a declarativeNetRequest block produces. This works in both dev and store builds.
+chrome.webRequest.onErrorOccurred.addListener(
+  async (details) => {
+    if (details.error !== "net::ERR_BLOCKED_BY_CLIENT") return;
+    const hostname = hostnameFromUrl(details.url);
     await AdVanish.recordBlocked(hostname || "unknown", 1);
-    bumpBadge(info.request.tabId, 1);
-  });
-}
+    bumpBadge(details.tabId, 1);
+  },
+  { urls: ["<all_urls>"] }
+);
 
 // DOM-level blocks reported by content scripts (skip-button clicks, hidden ad elements, muted ad breaks)
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

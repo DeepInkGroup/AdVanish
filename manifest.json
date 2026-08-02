@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Ad Vanish — Video & Stream Ad Blocker",
-  "version": "1.1.2",
-  "description": "Blocks ads on YouTube, Twitch, video sites and the web. Network-level blocking plus smart in-page ad skipping, with a clean stats dashboard.",
+  "version": "1.1.3",
+  "description": "Blocks ads on YouTube, Twitch, music platforms, social feeds, and the web. Network-level blocking plus smart in-page ad skipping, with a clean stats dashboard.",
   "author": "DeepInk Group",
   "homepage_url": "https://github.com/DeepInkGroup/AdVanish",
   "icons": {
@@ -27,7 +27,7 @@
   "permissions": [
     "storage",
     "declarativeNetRequest",
-    "declarativeNetRequestFeedback",
+    "webRequest",
     "tabs",
     "webNavigation",
     "notifications"
@@ -77,13 +77,35 @@
       "all_frames": false
     },
     {
+      "matches": ["*://*.deezer.com/*"],
+      "js": ["lib/storage.js", "content/deezer.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": ["*://*.pandora.com/*"],
+      "js": ["lib/storage.js", "content/pandora.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": ["*://*.facebook.com/*", "*://*.instagram.com/*"],
+      "js": ["lib/storage.js", "content/social.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
       "matches": ["<all_urls>"],
       "exclude_matches": [
         "*://*.youtube.com/*",
         "*://*.twitch.tv/*",
         "*://soundcloud.com/*",
         "*://*.soundcloud.com/*",
-        "*://open.spotify.com/*"
+        "*://open.spotify.com/*",
+        "*://*.deezer.com/*",
+        "*://*.pandora.com/*",
+        "*://*.facebook.com/*",
+        "*://*.instagram.com/*"
       ],
       "js": ["lib/storage.js", "content/common.js"],
       "run_at": "document_idle",

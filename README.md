@@ -13,7 +13,8 @@ A Chrome extension that blocks ads on YouTube, Twitch, other video/stream sites,
 - **Twitch** — hides banner ads and mutes the stream during ad breaks.
 - **YouTube Music** — same skip/hide/mute treatment as YouTube, tuned for the music player.
 - **SoundCloud** — hides banner/companion ads and mutes + skips past audio ad breaks.
-- **Spotify Web Player** — hides banner ads and mutes audio ad breaks.
+- **Spotify Web Player, Deezer, Pandora** — hides banner ads and mutes audio ad breaks.
+- **Facebook & Instagram** — hides feed posts labeled "Sponsored" (best-effort, English UI).
 - **General web** — cosmetic hiding of common ad containers plus best-effort "Skip Ad" auto-clicking on any site.
 - **Stats dashboard** — live badge counter, ads blocked per page / today / total, right from the popup.
 - **Per-site whitelist** — pause blocking on specific sites with one click.
@@ -45,8 +46,9 @@ This extension isn't published on the Chrome Web Store — install it as an unpa
 manifest.json           Manifest V3 configuration
 background.js           Service worker: stats, badge, dynamic rules
 rules/ads.json           Static declarativeNetRequest block rules
-content/                 Per-site content scripts (youtube.js, youtube-music.js,
-                         twitch.js, soundcloud.js, spotify.js, common.js)
+content/                 Per-site content scripts (youtube.js, youtube-music.js, twitch.js,
+                         soundcloud.js, spotify.js, deezer.js, pandora.js, social.js, common.js)
+docs/                    GitHub Pages site (landing page + privacy policy)
 lib/storage.js           Shared settings/stats helpers
 popup/                   Extension popup UI
 options/                 Settings page UI
@@ -62,6 +64,10 @@ icons/                   Extension icons
 
 - GitHub: [github.com/DeepInkGroup](https://github.com/DeepInkGroup)
 - Telegram: [t.me/DeepInkGroup](https://t.me/DeepInkGroup)
+
+## Privacy
+
+Ad Vanish collects no personal data and has no servers of its own — everything runs locally in your browser. Full details: **[Privacy Policy](https://deepinkgroup.github.io/AdVanish/privacy.html)**.
 
 ## License
 
