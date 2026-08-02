@@ -112,7 +112,20 @@ const WHITELIST_RULE_ID_BASE = 20000;
 const CUSTOM_RULE_ID_BASE = 30000;
 const BLACKLIST_RULE_ID_BASE = 40000;
 
-async function rebuildDynamicRules(settings) {
+// rebuildDynamicRules can be triggered from several places in quick succession
+// (onInstalled, onStartup, the SETTINGS_CHANGED message, and storage.onChanged all fire
+// around the same time on install/reload). Each run does a read-then-write against
+// chrome.declarativeNetRequest, so overlapping runs race and Chrome throws "Rule with id
+// ... does not have a unique ID". Queue every call so only one runs at a time.
+let rebuildQueue = Promise.resolve();
+function rebuildDynamicRules(settings) {
+  rebuildQueue = rebuildQueue.then(() => applyDynamicRules(settings)).catch((err) => {
+    console.error("Ad Vanish: failed to rebuild dynamic rules", err);
+  });
+  return rebuildQueue;
+}
+
+async function applyDynamicRules(settings) {
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
   const removeRuleIds = existing.map((r) => r.id);
 

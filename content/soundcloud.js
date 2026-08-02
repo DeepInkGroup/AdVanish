@@ -1,5 +1,8 @@
 // SoundCloud-specific ad blocking: hides banner/companion ads and mutes + skips past
 // audio ad breaks between tracks (SoundCloud stitches ad audio into the same player).
+// SoundCloud's class names are hashed/change over time, so ad-break detection combines
+// several signals (known/likely class fragments, ARIA labels, and a text heuristic on the
+// now-playing bar) rather than relying on one exact selector.
 (async function () {
   const settings = await AdVanish.getSettings();
   if (!settings.enabled) return;
@@ -11,6 +14,17 @@
     '[class*="AdBanner"]',
     '[id*="ad-container"]',
     "ins.adsbygoogle",
+  ];
+
+  const AD_STATE_SELECTORS = [
+    ".playbackSoundBadge__adOverlay",
+    ".audioAdsWrapper",
+    '[class*="adsWizz" i]',
+    '[class*="AudioAd" i]',
+    '[class*="audio-ad" i]',
+    '[data-testid*="audio-ad" i]',
+    ".adsWrapper",
+    ".companionAd",
   ];
 
   let blockedThisLoad = 0;
@@ -42,29 +56,71 @@
     return found;
   }
 
+  function isVisible(el) {
+    return !!el && (el.offsetParent !== null || el.getClientRects().length > 0);
+  }
+
+  function adIndicatorPresent() {
+    for (const selector of AD_STATE_SELECTORS) {
+      const el = document.querySelector(selector);
+      if (isVisible(el)) return true;
+    }
+    const playerRegion = document.querySelector(
+      '[class*="playControls" i], [class*="PlayControls" i], footer'
+    );
+    if (playerRegion && /\badvertisement\b/i.test(playerRegion.textContent || "")) return true;
+    return false;
+  }
+
+  const originalVolume = new WeakMap();
+  function muteMedia(muted) {
+    document.querySelectorAll("audio, video").forEach((el) => {
+      if (muted) {
+        if (!originalVolume.has(el)) originalVolume.set(el, el.volume);
+        el.muted = true;
+        el.volume = 0;
+      } else {
+        el.muted = false;
+        el.volume = originalVolume.has(el) ? originalVolume.get(el) : 1;
+      }
+    });
+  }
+
+  function tryClickSkip() {
+    const playerRegion =
+      document.querySelector('[class*="playControls" i], [class*="PlayControls" i], footer') || document;
+    const candidates = playerRegion.querySelectorAll('button, [role="button"], a');
+    for (const el of candidates) {
+      const label = `${el.getAttribute("aria-label") || ""} ${el.getAttribute("title") || ""} ${el.textContent || ""}`;
+      if (/skip/i.test(label)) {
+        el.click();
+        return true;
+      }
+    }
+    return false;
+  }
+
   let mutedForAd = false;
   let lastSkipAttempt = 0;
   function handleAudioAdState() {
-    const adOverlay = document.querySelector(".playbackSoundBadge__adOverlay, .audioAdsWrapper");
-    const media = document.querySelectorAll("audio, video");
+    const isAd = adIndicatorPresent();
 
-    if (adOverlay) {
+    if (isAd) {
       if (!mutedForAd) {
         mutedForAd = true;
         reportBlocked(1);
       }
-      media.forEach((el) => (el.muted = true));
+      muteMedia(true);
 
       // Best-effort: nudge to the next track so the ad break is skipped quickly.
       const now = Date.now();
       if (now - lastSkipAttempt > 2000) {
         lastSkipAttempt = now;
-        const nextBtn = document.querySelector('.skipControl__next, [title="Skip"]');
-        nextBtn?.click();
+        tryClickSkip();
       }
     } else if (mutedForAd) {
       mutedForAd = false;
-      media.forEach((el) => (el.muted = false));
+      muteMedia(false);
     }
   }
 
@@ -84,5 +140,5 @@
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
 
-  setInterval(handleAudioAdState, 500);
+  setInterval(handleAudioAdState, 300);
 })();
