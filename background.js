@@ -24,6 +24,12 @@ chrome.runtime.onStartup.addListener(async () => {
   rebuildDynamicRules(settings);
 });
 
+chrome.commands.onCommand.addListener(async (command) => {
+  if (command !== "toggle-blocking") return;
+  const settings = await AdVanish.getSettings();
+  await AdVanish.setSettings({ enabled: !settings.enabled });
+});
+
 function hostnameFromUrl(url) {
   try {
     return new URL(url).hostname;

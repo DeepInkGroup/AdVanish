@@ -9,18 +9,22 @@ A Chrome extension that blocks ads on YouTube, Twitch, other video/stream sites,
 ## Features
 
 - **Network-level blocking** — a `declarativeNetRequest` ruleset blocks requests to major ad and tracking networks (Doubleclick, Google Ads, Taboola, Outbrain, Criteo, PubMatic, VAST/VMAP video-ad endpoints, and more) before they ever load.
+- **Ad images** — hides standalone image ads and cleans up the broken-image icon left behind when an ad image request is blocked.
 - **YouTube** — hides feed/display ads, auto-clicks "Skip Ad", and fast-forwards + mutes unskippable video ads.
 - **Twitch** — hides banner ads and mutes the stream during ad breaks.
+- **Dailymotion** — hides display ads and mutes video ad breaks.
 - **YouTube Music** — same skip/hide/mute treatment as YouTube, tuned for the music player.
 - **SoundCloud** — hides banner/companion ads and mutes + skips past audio ad breaks.
 - **Spotify Web Player, Deezer, Pandora** — hides banner ads and mutes audio ad breaks.
-- **Facebook & Instagram** — hides feed posts labeled "Sponsored" (best-effort, English UI).
+- **Facebook, Instagram, Twitter/X, Reddit** — hides feed posts labeled "Sponsored"/"Promoted" (best-effort, English UI).
 - **General web** — cosmetic hiding of common ad containers plus best-effort "Skip Ad" auto-clicking on any site.
+- **Cookie banners** *(experimental, off by default)* — optionally hides common cookie-consent popups.
 - **Stats dashboard** — live badge counter, ads blocked per page / today / total, right from the popup.
 - **Per-site whitelist** — pause blocking on specific sites with one click.
 - **Blacklist** — fully block access to specific sites, independent of ad blocking.
 - **Custom filters** — add your own block patterns from the settings page.
 - **Dark mode** — manual light/dark theme switch for the popup and settings page.
+- **Keyboard shortcut** — toggle blocking on/off from anywhere (configurable in settings).
 - **Import/export** — back up or restore your settings as JSON.
 
 ## Installation
@@ -47,7 +51,8 @@ manifest.json           Manifest V3 configuration
 background.js           Service worker: stats, badge, dynamic rules
 rules/ads.json           Static declarativeNetRequest block rules
 content/                 Per-site content scripts (youtube.js, youtube-music.js, twitch.js,
-                         soundcloud.js, spotify.js, deezer.js, pandora.js, social.js, common.js)
+                         dailymotion.js, soundcloud.js, spotify.js, deezer.js, pandora.js,
+                         social.js, common.js)
 docs/                    GitHub Pages site (landing page + privacy policy)
 lib/storage.js           Shared settings/stats helpers
 popup/                   Extension popup UI

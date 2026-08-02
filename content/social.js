@@ -1,11 +1,14 @@
-// Facebook/Instagram sponsored-post hiding: a conservative, best-effort filter that only
-// hides a feed item when it finds an exact "Sponsored" label inside it — deliberately
-// narrow to avoid hiding real content. English-language UI only for now; Facebook and
-// Instagram both restructure their DOM often, so this needs occasional upkeep.
+// Facebook/Instagram/Twitter(X)/Reddit sponsored-post hiding: a conservative, best-effort
+// filter that only hides a feed item when it finds an exact "Sponsored" or "Promoted" label
+// inside it — deliberately narrow to avoid hiding real content. English-language UI only
+// for now; these sites restructure their DOM often, so this needs occasional upkeep.
 (async function () {
   const settings = await AdVanish.getSettings();
   if (!settings.enabled) return;
   if (AdVanish.isWhitelisted(location.hostname, settings.whitelist)) return;
+
+  const AD_LABELS = ["Sponsored", "Promoted"];
+  const DIRECT_AD_SELECTORS = ["shreddit-ad-post"];
 
   let blockedThisLoad = 0;
   let reportTimer = null;
@@ -18,31 +21,45 @@
     }, 400);
   }
 
-  function findSponsoredLabels(root) {
+  function findAdLabels(root) {
     const candidates = root.querySelectorAll?.("span, a") || [];
     const labels = [];
     candidates.forEach((el) => {
-      if (el.childElementCount === 0 && el.textContent.trim() === "Sponsored") {
+      if (el.childElementCount === 0 && AD_LABELS.includes(el.textContent.trim())) {
         labels.push(el);
       }
     });
     return labels;
   }
 
-  function hideSponsoredPosts(root) {
+  function hidePost(container) {
+    if (!container || container.dataset.advanishHidden) return false;
+    container.dataset.advanishHidden = "1";
+    container.style.setProperty("display", "none", "important");
+    return true;
+  }
+
+  function hideAdPosts(root) {
     let found = 0;
-    findSponsoredLabels(root).forEach((label) => {
-      const container = label.closest('[role="article"]') || label.closest("article");
-      if (container && !container.dataset.advanishHidden) {
-        container.dataset.advanishHidden = "1";
-        container.style.setProperty("display", "none", "important");
-        found++;
-      }
+
+    DIRECT_AD_SELECTORS.forEach((selector) => {
+      root.querySelectorAll?.(selector).forEach((el) => {
+        if (hidePost(el)) found++;
+      });
     });
+
+    findAdLabels(root).forEach((label) => {
+      const container =
+        label.closest('[role="article"]') ||
+        label.closest("article") ||
+        label.closest("shreddit-post");
+      if (hidePost(container)) found++;
+    });
+
     return found;
   }
 
-  const initialHidden = hideSponsoredPosts(document);
+  const initialHidden = hideAdPosts(document);
   if (initialHidden) reportBlocked(initialHidden);
 
   const observer = new MutationObserver((mutations) => {
@@ -50,7 +67,7 @@
     for (const m of mutations) {
       m.addedNodes.forEach((node) => {
         if (node.nodeType !== 1) return;
-        hidden += hideSponsoredPosts(node);
+        hidden += hideAdPosts(node);
       });
     }
     if (hidden) reportBlocked(hidden);

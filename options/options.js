@@ -3,6 +3,9 @@
   const notifToggle = document.getElementById("notifToggle");
   const darkModeToggle = document.getElementById("darkModeToggle");
   const badgeToggle = document.getElementById("badgeToggle");
+  const adImagesToggle = document.getElementById("adImagesToggle");
+  const cookieBannerToggle = document.getElementById("cookieBannerToggle");
+  const openShortcuts = document.getElementById("openShortcuts");
   const statTotal = document.getElementById("statTotal");
   const statToday = document.getElementById("statToday");
   const statSites = document.getElementById("statSites");
@@ -58,6 +61,8 @@
     notifToggle.checked = !!settings.notifications;
     darkModeToggle.checked = !!settings.darkMode;
     badgeToggle.checked = settings.showBadge !== false;
+    adImagesToggle.checked = settings.blockAdImages !== false;
+    cookieBannerToggle.checked = !!settings.hideCookieBanners;
     applyTheme(settings.darkMode);
 
     whitelistList.innerHTML = "";
@@ -132,6 +137,20 @@
   badgeToggle.addEventListener("change", async () => {
     await AdVanish.setSettings({ showBadge: badgeToggle.checked });
     notifySettingsChanged();
+  });
+
+  adImagesToggle.addEventListener("change", async () => {
+    await AdVanish.setSettings({ blockAdImages: adImagesToggle.checked });
+    notifySettingsChanged();
+  });
+
+  cookieBannerToggle.addEventListener("change", async () => {
+    await AdVanish.setSettings({ hideCookieBanners: cookieBannerToggle.checked });
+    notifySettingsChanged();
+  });
+
+  openShortcuts.addEventListener("click", () => {
+    chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
   });
 
   addWhitelist.addEventListener("click", async () => {
