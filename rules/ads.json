@@ -94,5 +94,10 @@
   { "id": 93, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||music.youtube.com/pagead/", "resourceTypes": ["script", "xmlhttprequest", "sub_frame", "ping", "other"] } },
   { "id": 94, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||adzerk.net^", "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "ping", "other"] } },
   { "id": 95, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||flashtalking.com^", "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "ping", "other"] } },
-  { "id": 96, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||bannerflow.com^", "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "ping", "other"] } }
+  { "id": 96, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||bannerflow.com^", "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "ping", "other"] } },
+  { "id": 97, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||an.yandex.ru^", "resourceTypes": ["script", "xmlhttprequest", "image", "media", "sub_frame", "ping", "other"] } },
+  { "id": 98, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||adfox.ru^", "resourceTypes": ["script", "xmlhttprequest", "image", "media", "sub_frame", "ping", "other"] } },
+  { "id": 99, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||adriver.ru^", "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "ping", "other"] } },
+  { "id": 100, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||smi2.ru^", "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "ping", "other"] } },
+  { "id": 101, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||ad.mail.ru^", "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "ping", "other"] } }
 ]

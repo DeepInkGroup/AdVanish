@@ -17,6 +17,7 @@ A Chrome extension that blocks ads on YouTube, Twitch, other video/stream sites,
 - **SoundCloud** — hides banner/companion ads and mutes + skips past audio ad breaks.
 - **Spotify Web Player, Deezer, Pandora** — hides banner ads and mutes audio ad breaks.
 - **Facebook, Instagram, Twitter/X, Reddit** — hides feed posts labeled "Sponsored"/"Promoted" (best-effort, English UI).
+- **VK, OK.ru** — hides posts labeled "Реклама" and blocks common Russian ad networks (Yandex AN, AdFox, AdRiver, SMI2, Mail.ru Ads).
 - **General web** — cosmetic hiding of common ad containers plus best-effort "Skip Ad" auto-clicking on any site.
 - **Cookie banners** *(experimental, off by default)* — optionally hides common cookie-consent popups.
 - **Stats dashboard** — live badge counter, ads blocked per page / today / total, right from the popup.
