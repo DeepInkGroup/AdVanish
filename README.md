@@ -17,7 +17,9 @@ A Chrome extension that blocks ads on YouTube, Twitch, other video/stream sites,
 - **General web** — cosmetic hiding of common ad containers plus best-effort "Skip Ad" auto-clicking on any site.
 - **Stats dashboard** — live badge counter, ads blocked per page / today / total, right from the popup.
 - **Per-site whitelist** — pause blocking on specific sites with one click.
+- **Blacklist** — fully block access to specific sites, independent of ad blocking.
 - **Custom filters** — add your own block patterns from the settings page.
+- **Dark mode** — manual light/dark theme switch for the popup and settings page.
 - **Import/export** — back up or restore your settings as JSON.
 
 ## Installation
@@ -35,24 +37,28 @@ This extension isn't published on the Chrome Web Store — install it as an unpa
 - Click the toolbar icon to see ads blocked on the current page, today, and in total.
 - Use the switch in the popup header to turn Ad Vanish on/off globally.
 - Use the per-site switch to pause blocking on the current site (the page reloads automatically).
-- Open **Settings & whitelist** from the popup for the whitelist manager, custom filter lists, stats overview, and import/export.
+- Open **Settings & whitelist** from the popup for the whitelist/blacklist managers, custom filter lists, dark mode, stats overview, and import/export.
 
 ## Project structure
 
 ```
-manifest.json          Manifest V3 configuration
-background.js          Service worker: stats, badge, dynamic rules
-rules/ads.json          Static declarativeNetRequest block rules
-content/                Per-site content scripts (youtube.js, twitch.js, common.js)
-lib/storage.js          Shared settings/stats helpers
-popup/                  Extension popup UI
-options/                Settings page UI
-icons/                  Extension icons
+manifest.json           Manifest V3 configuration
+background.js           Service worker: stats, badge, dynamic rules
+rules/ads.json           Static declarativeNetRequest block rules
+content/                 Per-site content scripts (youtube.js, youtube-music.js,
+                         twitch.js, soundcloud.js, spotify.js, common.js)
+lib/storage.js           Shared settings/stats helpers
+popup/                   Extension popup UI
+options/                 Settings page UI
+icons/                   Extension icons
 ```
 
 ## About DeepInk Group
 
-Ad Vanish is built and maintained by **DeepInk Group**.
+[![GitHub](https://img.shields.io/badge/GitHub-DeepInkGroup-181717?logo=github&logoColor=white)](https://github.com/DeepInkGroup)
+[![Telegram](https://img.shields.io/badge/Telegram-DeepInkGroup-26A5E4?logo=telegram&logoColor=white)](https://t.me/DeepInkGroup)
+
+**DeepInk Group** is an independent group building small, focused open-source tools — Ad Vanish is one of them. We build in the open, so bug reports, feature ideas, and pull requests are always welcome.
 
 - GitHub: [github.com/DeepInkGroup](https://github.com/DeepInkGroup)
 - Telegram: [t.me/DeepInkGroup](https://t.me/DeepInkGroup)

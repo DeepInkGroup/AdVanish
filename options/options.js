@@ -1,6 +1,8 @@
 (async function () {
   const enabledToggle = document.getElementById("enabledToggle");
   const notifToggle = document.getElementById("notifToggle");
+  const darkModeToggle = document.getElementById("darkModeToggle");
+  const badgeToggle = document.getElementById("badgeToggle");
   const statTotal = document.getElementById("statTotal");
   const statToday = document.getElementById("statToday");
   const statSites = document.getElementById("statSites");
@@ -22,6 +24,10 @@
 
   function notifySettingsChanged() {
     chrome.runtime.sendMessage({ type: "SETTINGS_CHANGED" });
+  }
+
+  function applyTheme(darkMode) {
+    document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
   }
 
   function cleanDomain(value) {
@@ -50,6 +56,9 @@
     const settings = await AdVanish.getSettings();
     enabledToggle.checked = !!settings.enabled;
     notifToggle.checked = !!settings.notifications;
+    darkModeToggle.checked = !!settings.darkMode;
+    badgeToggle.checked = settings.showBadge !== false;
+    applyTheme(settings.darkMode);
 
     whitelistList.innerHTML = "";
     (settings.whitelist || []).forEach((domain) => {
@@ -112,6 +121,17 @@
 
   notifToggle.addEventListener("change", async () => {
     await AdVanish.setSettings({ notifications: notifToggle.checked });
+  });
+
+  darkModeToggle.addEventListener("change", async () => {
+    await AdVanish.setSettings({ darkMode: darkModeToggle.checked });
+    applyTheme(darkModeToggle.checked);
+    notifySettingsChanged();
+  });
+
+  badgeToggle.addEventListener("change", async () => {
+    await AdVanish.setSettings({ showBadge: badgeToggle.checked });
+    notifySettingsChanged();
   });
 
   addWhitelist.addEventListener("click", async () => {

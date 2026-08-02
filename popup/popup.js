@@ -10,7 +10,7 @@
   const openOptions = document.getElementById("openOptions");
   const versionTag = document.getElementById("versionTag");
 
-  versionTag.textContent = `v${chrome.runtime.getManifest().version}`;
+  versionTag.textContent = `V ${chrome.runtime.getManifest().version}`;
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   let hostname = "";
@@ -23,6 +23,8 @@
   async function render() {
     const settings = await AdVanish.getSettings();
     const stats = await AdVanish.getStats();
+
+    document.documentElement.setAttribute("data-theme", settings.darkMode ? "dark" : "light");
 
     masterToggle.checked = !!settings.enabled;
 

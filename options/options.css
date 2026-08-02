@@ -9,8 +9,23 @@
   --danger: #ef4444;
 }
 
+:root[data-theme="dark"] {
+  --accent: #34d399;
+  --accent-dark: #10b981;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --bg: #0f172a;
+  --card: #1e293b;
+  --border: #334155;
+  --danger: #f87171;
+}
+
 * {
   box-sizing: border-box;
+}
+
+body {
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 body {

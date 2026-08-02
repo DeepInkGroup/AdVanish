@@ -3,17 +3,24 @@ importScripts("lib/storage.js");
 const tabBlockCounts = new Map(); // tabId -> count blocked on current page
 
 const BADGE_COLOR = "#10B981";
+let showBadgeSetting = true;
 
 chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
+
+AdVanish.getSettings().then((settings) => {
+  showBadgeSetting = settings.showBadge !== false;
+});
 
 chrome.runtime.onInstalled.addListener(async () => {
   const settings = await AdVanish.getSettings();
   await AdVanish.setSettings(settings); // ensures defaults are persisted
+  showBadgeSetting = settings.showBadge !== false;
   rebuildDynamicRules(settings);
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   const settings = await AdVanish.getSettings();
+  showBadgeSetting = settings.showBadge !== false;
   rebuildDynamicRules(settings);
 });
 
@@ -29,7 +36,8 @@ function bumpBadge(tabId, delta) {
   if (tabId === undefined || tabId < 0) return;
   const current = (tabBlockCounts.get(tabId) || 0) + delta;
   tabBlockCounts.set(tabId, current);
-  chrome.action.setBadgeText({ tabId, text: current > 0 ? String(current) : "" }).catch(() => {});
+  const text = showBadgeSetting && current > 0 ? String(current) : "";
+  chrome.action.setBadgeText({ tabId, text }).catch(() => {});
 }
 
 // Network-level blocks: only fires when "declarativeNetRequestFeedback" permission is granted
@@ -80,6 +88,13 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "sync") return;
   if (changes.whitelist || changes.customRules || changes.blacklist || changes.enabled) {
     AdVanish.getSettings().then(rebuildDynamicRules);
+  }
+  if (changes.showBadge) {
+    showBadgeSetting = changes.showBadge.newValue !== false;
+    tabBlockCounts.forEach((count, tabId) => {
+      const text = showBadgeSetting && count > 0 ? String(count) : "";
+      chrome.action.setBadgeText({ tabId, text }).catch(() => {});
+    });
   }
 });
 

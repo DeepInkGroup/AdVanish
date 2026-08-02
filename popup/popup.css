@@ -8,6 +8,16 @@
   --border: #e2e8f0;
 }
 
+:root[data-theme="dark"] {
+  --accent: #34d399;
+  --accent-dark: #10b981;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --bg: #0f172a;
+  --card: #1e293b;
+  --border: #334155;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -18,6 +28,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background: var(--bg);
   color: var(--ink);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .app {
